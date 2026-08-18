@@ -70,38 +70,41 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //  create an enum for keycodes I create
 //========================================================================================
 enum custom_keycodes {
-  EXIT_VM1 = SAFE_RANGE,
-  EXIT_VM2,
+  CR_CR_1 = SAFE_RANGE,
+  CR_CR_2,
 };
 
 //========================================================================================
 //  define macros
 //========================================================================================
-bool process_record_user(uint16_t keycode, keyrecord_t* record) {
-  switch (keycode) {
-  case EXIT_VM1:
-    // exit the VM and go to desktop 1
-    if (record->event.pressed) {
-      SEND_STRING(
-          SS_TAP(X_RCTL)
-          SS_LGUI("1")
-      );
+static void send_ctrl_ctrl(uint16_t keycode) {
+    tap_code(KC_LCTL);
+    wait_ms(50);
+    tap_code(KC_LCTL);
+    wait_ms(50);
+    tap_code(keycode);
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (!record->event.pressed) {
+        return true;
     }
 
-    return false;
+    switch (keycode) {
+        case CR_CR_1:
+            send_ctrl_ctrl(KC_1);
+            wait_ms(500);
+            tap_code16(LAG(KC_M));
+            return false;
 
-  case EXIT_VM2:
-    if (record->event.pressed) {
-      SEND_STRING(
-          SS_TAP(X_RCTL)
-          SS_LGUI(SS_TAP(X_LEFT))
-      );
+        case CR_CR_2:
+            tap_code16(LAG(KC_M));
+            wait_ms(500);
+            send_ctrl_ctrl(KC_2);
+            return false;
     }
 
-    return false;
-  }
-
-  return true;
+    return true;
 }
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -121,7 +124,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,--------------------------------------------.                    ,--------------------------------------------.
         TG(5), XXXXXXX, XXXXXXX, XXXXXXX, KC_LALT,                      KC_PGUP, KC_HOME,   KC_UP,  KC_END, XXXXXXX,
   //|--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_LCTL,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, CW_TOGG,
+      CR_CR_1, CR_CR_2, XXXXXXX, XXXXXXX, KC_LCTL,                      KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, CW_TOGG,
   //|--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------|
       TOG_MON, XXXXXXX, XXXXXXX, XXXXXXX, ZERO_SH,                      KC_RSFT,  KC_DEL, KC_BSPC,  LGUI__, SHGUI__,
   //|--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------|
@@ -143,7 +146,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [3] = LAYOUT_split_3x5_2( // discord and music
   //,--------------------------------------------.                    ,--------------------------------------------.
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,EXIT_VM1,                     EXIT_VM2, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------|
       XXXXXXX,   KC_UP,  LSA_UP, LALT_UP,   RCS_U,                      XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX,
   //|--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------|
